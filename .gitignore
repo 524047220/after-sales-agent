@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+
+# Environments and secrets
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+
+# Runtime data
+data/*.db
+data/*.db-*
+*.log
+*.sqlite
+*.sqlite3
+
+# Generated evaluation output
+artifacts/eval-report.json
+
+# Editors and OS files
+.idea/
+.vscode/
+.coverage.*
+coverage.xml
+.DS_Store
+Thumbs.db

@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta
+      name="description"
+      content="衡安售后工单工作台：在策略门、人工审批与审计保护下处理退款、地址修改和订单查询。"
+    >
+    <meta name="theme-color" content="#143c35">
+    <title>衡安 · 售后工单工作台</title>
+    <link rel="stylesheet" href="/ui/styles.css">
+    <script src="/ui/app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">跳到主要内容</a>
+
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="产品导航">
+        <a class="brand" href="/" aria-label="衡安售后工单工作台首页">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40" role="img">
+              <path d="M20 4.5 33 9v10.2c0 8-5.2 13.4-13 16.3-7.8-2.9-13-8.3-13-16.3V9l13-4.5Z"/>
+              <path class="brand-check" d="m13.5 19.7 4.2 4.2 8.8-9.2"/>
+            </svg>
+          </span>
+          <span>
+            <strong>衡安</strong>
+            <small>售后工单台</small>
+          </span>
+        </a>
+
+        <nav class="primary-nav" aria-label="主要功能">
+          <a class="nav-link is-active" href="#workspace" aria-current="page">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 4h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-7l-4.5 3v-3H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/>
+              <path d="M7.5 9h9M7.5 13h6"/>
+            </svg>
+            <span>工单处理</span>
+          </a>
+          <a class="nav-link" href="#workflow">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="5" cy="12" r="2.5"/>
+              <circle cx="19" cy="6" r="2.5"/>
+              <circle cx="19" cy="18" r="2.5"/>
+              <path d="M7.5 11 16.5 7M7.5 13l9 4"/>
+            </svg>
+            <span>处理链路</span>
+          </a>
+          <a class="nav-link" href="/docs" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 3h8l4 4v14H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/>
+              <path d="M15 3v4h4M9 12h6M9 16h6"/>
+            </svg>
+            <span>API 文档</span>
+            <span class="external-mark" aria-hidden="true">↗</span>
+          </a>
+        </nav>
+
+        <section class="trust-card" aria-labelledby="trust-title">
+          <div class="trust-card-heading">
+            <span class="trust-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M12 3 20 6v6c0 4.8-3.2 8.2-8 10-4.8-1.8-8-5.2-8-10V6l8-3Z"/>
+                <path d="m8.5 12 2.3 2.3 4.7-5"/>
+              </svg>
+            </span>
+            <div>
+              <p class="overline">安全边界</p>
+              <h2 id="trust-title">执行之前，先过策略门</h2>
+            </div>
+          </div>
+          <ul class="trust-list">
+            <li>
+              <span class="trust-dot"></span>
+              <div>
+                <strong>模型只提议</strong>
+                <span>确定性规则决定是否执行</span>
+              </div>
+            </li>
+            <li>
+              <span class="trust-dot"></span>
+              <div>
+                <strong>高额退款需审批</strong>
+                <span>暂停状态可跨重启恢复</span>
+              </div>
+            </li>
+            <li>
+              <span class="trust-dot"></span>
+              <div>
+                <strong>写入与审计同事务</strong>
+                <span>每次决策都留有记录</span>
+              </div>
+            </li>
+          </ul>
+        </section>
+
+        <div class="service-card" id="service-card" data-state="checking">
+          <span class="service-pulse" aria-hidden="true"></span>
+          <div>
+            <strong id="service-status">正在连接服务</strong>
+            <span>本地 API · /health</span>
+          </div>
+          <button class="icon-button service-retry" id="retry-health" type="button" aria-label="重新检查服务状态">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 11a8 8 0 1 0-2.3 6M20 5v6h-6"/>
+            </svg>
+          </button>
+        </div>
+      </aside>
+
+      <div class="workspace">
+        <header class="topbar">
+          <div class="topbar-title">
+            <span class="mobile-brand-mark" aria-hidden="true">衡</span>
+            <div>
+              <p>售后工作台 <span aria-hidden="true">/</span> 工单处理</p>
+              <span class="topbar-subtitle">可信、可追溯的售后执行台</span>
+            </div>
+          </div>
+          <div class="topbar-actions">
+            <button class="quiet-button" id="refresh-ticket" type="button" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20 11a8 8 0 1 0-2.3 6M20 5v6h-6"/>
+              </svg>
+              刷新当前工单
+            </button>
+            <a class="docs-link" href="/docs" target="_blank" rel="noopener">
+              接口文档
+              <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </header>
+
+        <main id="main-content" tabindex="-1">
+          <section class="hero" aria-labelledby="hero-title">
+            <div class="hero-copy">
+              <p class="overline overline-light">AFTER-SALES DESK</p>
+              <h1 id="hero-title">把复杂售后，<br>处理得清楚可信。</h1>
+              <p class="hero-description">
+                从客户诉求到策略判定、人工审批与处理回执，每一步都有依据、有边界、有迹可循。
+              </p>
+            </div>
+            <div class="hero-rail" aria-label="处理原则">
+              <div class="hero-rail-item">
+                <span>01</span>
+                <div>
+                  <strong>先判定</strong>
+                  <small>策略门检查风险与权限</small>
+                </div>
+              </div>
+              <div class="hero-rail-line" aria-hidden="true"></div>
+              <div class="hero-rail-item">
+                <span>02</span>
+                <div>
+                  <strong>再审批</strong>
+                  <small>超阈值操作等待人工决定</small>
+                </div>
+              </div>
+              <div class="hero-rail-line" aria-hidden="true"></div>
+              <div class="hero-rail-item">
+                <span>03</span>
+                <div>
+                  <strong>后回执</strong>
+                  <small>幂等执行并返回可查结果</small>
+                </div>
+              </div>
+            </div>
+            <div class="hero-orbit hero-orbit-one" aria-hidden="true"></div>
+            <div class="hero-orbit hero-orbit-two" aria-hidden="true"></div>
+          </section>
+
+          <div class="workflow-grid" id="workspace">
+            <section class="surface composer" aria-labelledby="composer-title">
+              <div class="section-heading">
+                <span class="step-number">01</span>
+                <div>
+                  <p class="overline">CREATE TICKET</p>
+                  <h2 id="composer-title">提交售后诉求</h2>
+                  <p>用自然语言描述客户的问题，系统会识别意图并选择合适的处理路径。</p>
+                </div>
+              </div>
+
+              <form id="ticket-form" novalidate>
+                <div class="field-group">
+                  <div class="label-row">
+                    <label for="message">客户消息</label>
+                    <span class="field-meta"><span id="message-count">0</span> / 4000</span>
+                  </div>
+                  <div class="textarea-shell">
+                    <textarea
+                      id="message"
+                      name="message"
+                      rows="7"
+                      maxlength="4000"
+                      placeholder="例如：订单 ORD-0001 商品破损，申请退款 8 元"
+                      aria-describedby="message-hint message-error"
+                      required
+                    ></textarea>
+                    <span class="textarea-corner" aria-hidden="true"></span>
+                  </div>
+                  <p class="field-hint" id="message-hint">
+                    请尽量包含订单号、金额或新地址，信息越完整，处理越准确。
+                  </p>
+                  <p class="field-error" id="message-error" hidden></p>
+                </div>
+
+                <div class="examples" aria-labelledby="examples-title">
+                  <span id="examples-title">快速填入场景</span>
+                  <div class="example-list">
+                    <button
+                      class="example-chip"
+                      type="button"
+                      data-message="订单 ORD-0001 商品破损，申请退款 8 元"
+                      data-actor="CUST-001"
+                    >低额退款</button>
+                    <button
+                      class="example-chip"
+                      type="button"
+                      data-message="订单 ORD-0002 商品破损，申请退款 15 元"
+                      data-actor="CUST-002"
+                    >高额退款</button>
+                    <button
+                      class="example-chip"
+                      type="button"
+                      data-message="订单 ORD-0003 改地址到上海市徐汇区测试路 88 号"
+                      data-actor="CUST-003"
+                    >修改地址</button>
+                    <button
+                      class="example-chip"
+                      type="button"
+                      data-message="帮我查询订单 ORD-0004 的物流"
+                      data-actor="CUST-004"
+                    >查询订单</button>
+                    <button
+                      class="example-chip"
+                      type="button"
+                      data-message="退款多久到账？售后政策是怎么规定的？"
+                      data-actor="CUST-001"
+                    >政策咨询</button>
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <label for="actor-id">操作人编号</label>
+                  <div class="input-with-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <circle cx="12" cy="8" r="4"/>
+                      <path d="M4.5 21a7.5 7.5 0 0 1 15 0"/>
+                    </svg>
+                    <input
+                      id="actor-id"
+                      name="actor_id"
+                      type="text"
+                      value="CUST-001"
+                      maxlength="128"
+                      autocomplete="username"
+                      aria-describedby="actor-hint actor-error"
+                      required
+                    >
+                  </div>
+                  <p class="field-hint" id="actor-hint">用于订单归属校验，应与下单客户编号一致。</p>
+                  <p class="field-error" id="actor-error" hidden></p>
+                </div>
+
+                <p class="form-feedback" id="ticket-feedback" role="alert" hidden></p>
+
+                <button class="primary-button" id="ticket-submit" type="submit">
+                  <span class="button-label">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="m4 12 16-8-6 16-2.5-6.5L4 12Z"/>
+                      <path d="m11.5 13.5 4-4"/>
+                    </svg>
+                    开始处理工单
+                  </span>
+                  <span class="button-spinner" aria-hidden="true"></span>
+                </button>
+              </form>
+            </section>
+
+            <section class="surface result-panel" id="ticket-result" aria-labelledby="result-title" aria-busy="false">
+              <div class="result-topline">
+                <div class="section-heading compact">
+                  <span class="step-number">02</span>
+                  <div>
+                    <p class="overline">TRACE &amp; RESULT</p>
+                    <h2 id="result-title">查看处理结果</h2>
+                  </div>
+                </div>
+                <form class="lookup-form" id="lookup-form">
+                  <label class="sr-only" for="lookup-ticket-id">输入工单编号查询</label>
+                  <input
+                    id="lookup-ticket-id"
+                    name="ticket_id"
+                    type="text"
+                    placeholder="输入工单号 TKT-…"
+                    autocomplete="off"
+                    spellcheck="false"
+                  >
+                  <button id="lookup-submit" type="submit" aria-label="查询工单">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <circle cx="11" cy="11" r="7"/>
+                      <path d="m16.2 16.2 4.3 4.3"/>
+                    </svg>
+                    <span>查询</span>
+                  </button>
+                </form>
+              </div>
+
+              <p class="form-feedback lookup-feedback" id="lookup-feedback" role="alert" hidden></p>
+
+              <div class="empty-state" id="ticket-empty">
+                <div class="empty-illustration" aria-hidden="true">
+                  <div class="empty-sheet empty-sheet-back"></div>
+                  <div class="empty-sheet">
+                    <span class="empty-seal">
+                      <svg viewBox="0 0 32 32">
+                        <path d="M16 3.5 27 7.5v8.2c0 6.5-4.2 10.9-11 13.3-6.8-2.4-11-6.8-11-13.3V7.5l11-4Z"/>
+                        <path d="m10.8 16 3.5 3.5 7.1-7.4"/>
+                      </svg>
+                    </span>
+                    <span class="empty-line"></span>
+                    <span class="empty-line short"></span>
+                    <span class="empty-line"></span>
+                  </div>
+                  <span class="empty-spark spark-one"></span>
+                  <span class="empty-spark spark-two"></span>
+                  <span class="empty-spark spark-three"></span>
+                </div>
+                <h3>处理进度会出现在这里</h3>
+                <p>提交一条新的客户消息，或输入已有工单号继续查看。策略判定、审批状态与执行结果都会清晰呈现。</p>
+                <div class="empty-tags" aria-label="可处理场景">
+                  <span>退款申请</span>
+                  <span>地址修改</span>
+                  <span>订单查询</span>
+                  <span>政策咨询</span>
+                </div>
+              </div>
+
+              <div class="ticket-content" id="ticket-content" hidden>
+                <div class="ticket-identity">
+                  <div>
+                    <span class="detail-label">工单编号</span>
+                    <div class="ticket-id-row">
+                      <code id="ticket-id">—</code>
+                      <button class="copy-button" id="copy-ticket-id" type="button" aria-label="复制工单编号">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <rect x="8" y="8" width="11" height="11" rx="2"/>
+                          <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="ticket-badges">
+                    <span class="intent-badge" id="ticket-intent">—</span>
+                    <span class="status-badge" id="ticket-status" data-tone="neutral">处理中</span>
+                  </div>
+                </div>
+
+                <ol class="progress-track" id="progress-track" aria-label="工单处理进度"></ol>
+
+                <article class="receipt-card" id="receipt-card" data-tone="neutral">
+                  <div class="receipt-heading">
+                    <div class="receipt-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24">
+                        <path d="M7 3h10a2 2 0 0 1 2 2v16l-3-2-4 2-4-2-3 2V5a2 2 0 0 1 2-2Z"/>
+                        <path d="m8.5 11 2.2 2.2 4.8-5"/>
+                      </svg>
+                    </div>
+                    <div>
+                      <p class="overline" id="receipt-kicker">PROCESS RECEIPT</p>
+                      <h3 id="receipt-title">处理回执</h3>
+                    </div>
+                  </div>
+                  <p class="receipt-message" id="receipt-message"></p>
+                  <dl class="result-details" id="result-details"></dl>
+                  <details class="raw-response">
+                    <summary>查看原始响应</summary>
+                    <pre id="raw-response"></pre>
+                  </details>
+                </article>
+
+                <section class="approval-card" id="approval-section" aria-labelledby="approval-title" hidden>
+                  <div class="approval-heading">
+                    <span class="approval-symbol" aria-hidden="true">!</span>
+                    <div>
+                      <p class="overline">HUMAN IN THE LOOP</p>
+                      <h3 id="approval-title">这笔操作需要人工审批</h3>
+                    </div>
+                    <span class="approval-state">等待决定</span>
+                  </div>
+                  <p class="approval-summary" id="approval-summary"></p>
+                  <dl class="approval-facts" id="approval-facts"></dl>
+
+                  <form id="approval-form" novalidate>
+                    <div class="approval-grid">
+                      <div class="field-group">
+                        <label for="approver-id">审批人编号</label>
+                        <input
+                          id="approver-id"
+                          name="approver_id"
+                          type="text"
+                          value="supervisor-1"
+                          maxlength="128"
+                          autocomplete="username"
+                          required
+                        >
+                      </div>
+                      <div class="field-group">
+                        <label for="approver-token">审批令牌</label>
+                        <div class="token-input">
+                          <input
+                            id="approver-token"
+                            name="approver_token"
+                            type="password"
+                            maxlength="512"
+                            placeholder="输入服务端配置的令牌"
+                            autocomplete="off"
+                            required
+                          >
+                          <button id="toggle-token" type="button" aria-label="显示审批令牌">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                              <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/>
+                              <circle cx="12" cy="12" r="2.5"/>
+                            </svg>
+                          </button>
+                        </div>
+                        <p class="field-hint">令牌只保存在当前浏览器会话，不会写入本地存储。</p>
+                      </div>
+                    </div>
+
+                    <fieldset class="decision-fieldset">
+                      <legend>审批决定</legend>
+                      <div class="decision-options">
+                        <label class="decision-option approve-option">
+                          <input type="radio" name="decision" value="approved" checked>
+                          <span class="decision-control" aria-hidden="true"></span>
+                          <span>
+                            <strong>批准执行</strong>
+                            <small>审批后系统会再次校验策略</small>
+                          </span>
+                        </label>
+                        <label class="decision-option reject-option">
+                          <input type="radio" name="decision" value="rejected">
+                          <span class="decision-control" aria-hidden="true"></span>
+                          <span>
+                            <strong>拒绝申请</strong>
+                            <small>终止本次操作并记录原因</small>
+                          </span>
+                        </label>
+                      </div>
+                    </fieldset>
+
+                    <div class="field-group">
+                      <div class="label-row">
+                        <label for="approval-reason">审批意见</label>
+                        <span class="field-meta">选填</span>
+                      </div>
+                      <textarea
+                        id="approval-reason"
+                        name="reason"
+                        rows="2"
+                        maxlength="1000"
+                        placeholder="例如：已核对订单与客户材料，同意退款"
+                      ></textarea>
+                    </div>
+
+                    <p class="form-feedback" id="approval-feedback" role="alert" hidden></p>
+
+                    <div class="approval-actions">
+                      <p>
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <rect x="5" y="10" width="14" height="10" rx="2"/>
+                          <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+                        </svg>
+                        决定会写入审计记录，相同请求不会重复执行
+                      </p>
+                      <button class="decision-submit" id="approval-submit" type="submit">
+                        <span class="button-label">确认批准并继续</span>
+                        <span class="button-spinner" aria-hidden="true"></span>
+                      </button>
+                    </div>
+                  </form>
+                </section>
+              </div>
+            </section>
+          </div>
+
+          <section class="workflow-section" id="workflow" aria-labelledby="workflow-title">
+            <div class="workflow-intro">
+              <p class="overline">TRUST BY DESIGN</p>
+              <h2 id="workflow-title">一条可解释、可恢复的<br>售后处理链路</h2>
+              <p>从模型提议到最终执行，关键决策不交给猜测。每次状态变化都有明确的责任边界。</p>
+            </div>
+            <ol class="workflow-steps">
+              <li>
+                <span class="workflow-step-index">01</span>
+                <div class="workflow-step-icon">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 5h16v12H9l-5 3V5Z"/>
+                    <path d="M8 9h8M8 13h5"/>
+                  </svg>
+                </div>
+                <h3>理解诉求</h3>
+                <p>模型识别客户意图，只提出待执行工具，不直接改变业务数据。</p>
+              </li>
+              <li>
+                <span class="workflow-step-index">02</span>
+                <div class="workflow-step-icon">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 3 20 6v6c0 4.8-3.2 8.2-8 10-4.8-1.8-8-5.2-8-10V6l8-3Z"/>
+                    <path d="m8.5 12 2.3 2.3 4.7-5"/>
+                  </svg>
+                </div>
+                <h3>策略判定</h3>
+                <p>规则引擎检查订单归属、金额与状态，决定放行、拒绝或转审批。</p>
+              </li>
+              <li>
+                <span class="workflow-step-index">03</span>
+                <div class="workflow-step-icon">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="9" cy="8" r="3.5"/>
+                    <path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 11l2 2 4-4"/>
+                  </svg>
+                </div>
+                <h3>人工审批</h3>
+                <p>高额退款持久化暂停，审批后重新校验订单，避免状态漂移。</p>
+              </li>
+              <li>
+                <span class="workflow-step-index">04</span>
+                <div class="workflow-step-icon">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M7 3h10a2 2 0 0 1 2 2v16l-3-2-4 2-4-2-3 2V5a2 2 0 0 1 2-2Z"/>
+                    <path d="m8.5 11 2.2 2.2 4.8-5"/>
+                  </svg>
+                </div>
+                <h3>幂等回执</h3>
+                <p>业务写入与审计同事务，一次请求只产生一次退款或地址申请。</p>
+              </li>
+            </ol>
+          </section>
+        </main>
+
+        <footer class="footer">
+          <span>衡安 · 电商售后工单处理 Agent</span>
+          <span>策略门决定执行 · 人工审批兜底 · 全链路审计</span>
+        </footer>
+      </div>
+    </div>
+
+    <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+  </body>
+</html>
