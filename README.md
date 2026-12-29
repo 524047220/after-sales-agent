@@ -2,6 +2,11 @@
 
 > 用策略门、人工审批、幂等和审计，兜住大模型执行退款时的不确定性。
 
+[![GitHub Repository](https://img.shields.io/badge/GitHub-524047220%2Fafter--sales--agent-181717?logo=github&logoColor=white)](https://github.com/524047220/after-sales-agent)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![LangGraph](https://img.shields.io/badge/LangGraph-0.2%2B-1C3C3C)](https://langchain-ai.github.io/langgraph/)
+
 这是一个可本地运行的电商售后工单处理参考项目。模型只负责理解诉求和提出工具调用，确定性 `policy_gate` 决定是否允许执行；高风险退款会持久化暂停并等待人工审批；退款、地址修改申请与审计记录在事务内保持一致。
 
 项目同时提供：
@@ -86,6 +91,8 @@ flowchart LR
 要求 Python 3.11。以下为 PowerShell 示例：
 
 ```powershell
+git clone https://github.com/524047220/after-sales-agent.git
+cd after-sales-agent
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -e ".[dev]"
@@ -98,6 +105,8 @@ python -m uvicorn app.main:app --reload
 POSIX 环境使用：
 
 ```bash
+git clone https://github.com/524047220/after-sales-agent.git
+cd after-sales-agent
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -e ".[dev]"
